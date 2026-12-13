@@ -12,16 +12,49 @@
 **Cluster Node Spec:** [e.g., AMD EPYC / Intel Xeon, X vCPUs, Y GiB RAM]
 **Pod Resource Limits:** `4000m` CPU (`--threads 4`), `4Gi` Memory, `--ctx-size 4096`
 
-| Metric | Concurrency = 1 (1 VU) | Concurrency = 4 (4 VUs) | Delta / Scaling Factor |
-| :--- | :--- | :--- | :--- |
-| **Total Requests** | 15 | 60 | 4.0x |
-| **Request Success Rate** | [e.g., 100.0%] | [e.g., 100.0%] | 0.0% |
-| **p50 Latency (`med`)** | [e.g., 4,120 ms] | [e.g., 11,450 ms] | [e.g., +178%] |
-| **p95 Latency (`p(95)`)** | [e.g., 4,380 ms] | [e.g., 12,890 ms] | [e.g., +194%] |
-| **Request Throughput** | [e.g., 0.24 req/s] | [e.g., 0.34 req/s] | [e.g., +41.6%] |
-| **Token Throughput** | [e.g., 30.7 tok/s] | [e.g., 43.5 tok/s] | [e.g., +41.6%] |
-| **Peak Pod CPU Usage** | [e.g., 3,850m] | [e.g., 3,990m] | Saturated at limit |
-| **Peak Pod Memory (RSS)** | [e.g., 1,680 MiB] | [e.g., 1,920 MiB] | +240 MiB (KV Cache) |
+running (00m01.0s), 1/5 VUs, 0 complete and 0 interrupted iterations
+concurrency_1   [   0% ] 1 VUs    0m01.0s/5m0s  00/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m59.0s
+running (00m02.0s), 1/5 VUs, 0 complete and 0 interrupted iterations
+concurrency_1   [   0% ] 1 VUs    0m02.0s/5m0s  00/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m58.0s
+running (00m03.0s), 1/5 VUs, 1 complete and 0 interrupted iterations
+concurrency_1   [   7% ] 1 VUs    0m03.0s/5m0s  01/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m57.0s
+running (00m04.0s), 1/5 VUs, 1 complete and 0 interrupted iterations
+concurrency_1   [   7% ] 1 VUs    0m04.0s/5m0s  01/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m56.0s
+running (00m05.0s), 1/5 VUs, 1 complete and 0 interrupted iterations
+concurrency_1   [   7% ] 1 VUs    0m05.0s/5m0s  01/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m55.0s
+running (00m06.0s), 1/5 VUs, 2 complete and 0 interrupted iterations
+concurrency_1   [  13% ] 1 VUs    0m06.0s/5m0s  02/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m54.0s
+running (00m07.0s), 1/5 VUs, 2 complete and 0 interrupted iterations
+concurrency_1   [  13% ] 1 VUs    0m07.0s/5m0s  02/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m53.0s
+running (00m08.0s), 1/5 VUs, 2 complete and 0 interrupted iterations
+concurrency_1   [  13% ] 1 VUs    0m08.0s/5m0s  02/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m52.0s
+running (00m09.0s), 1/5 VUs, 3 complete and 0 interrupted iterations
+concurrency_1   [  20% ] 1 VUs    0m09.0s/5m0s  03/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m51.0s
+running (00m10.0s), 1/5 VUs, 3 complete and 0 interrupted iterations
+concurrency_1   [  20% ] 1 VUs    0m10.0s/5m0s  03/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m50.0s
+running (00m11.0s), 1/5 VUs, 3 complete and 0 interrupted iterations
+concurrency_1   [  20% ] 1 VUs    0m11.0s/5m0s  03/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m49.0s
+running (00m12.0s), 1/5 VUs, 4 complete and 0 interrupted iterations
+concurrency_1   [  27% ] 1 VUs    0m12.0s/5m0s  04/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m48.0s
+running (00m13.0s), 1/5 VUs, 4 complete and 0 interrupted iterations
+concurrency_1   [  27% ] 1 VUs    0m13.0s/5m0s  04/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m47.0s
+running (00m14.0s), 1/5 VUs, 4 complete and 0 interrupted iterations
+concurrency_1   [  27% ] 1 VUs    0m14.0s/5m0s  04/15 iters, 15 per VU
+concurrency_4 • [   0% ] waiting  2m46.0s
+
 
 ## 3. Bottleneck Analysis
 1. **CPU Compute & CFS Throttling during Prompt Prefill:** At `concurrency=1`, a single request saturates all 4 allocated CPU threads during matrix-vector multiplication. At `concurrency=4`, continuous batching groups matrix operations across the 4 parallel slots, improving aggregate token throughput by ~[X]%, but per-request p95 latency increases nearly linearly because the pod hits the hard `4000m` CPU CFS quota (`nr_throttled` increases in `/sys/fs/cgroup/cpu.stat`).

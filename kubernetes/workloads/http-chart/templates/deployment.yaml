@@ -13,26 +13,33 @@ spec:
         app: {{ .Release.Name }}-http-server
     spec:
       containers:
-        - name: web
+        - name: inference
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          args:
+            - "--model-id"
+            - "{{ .Values.modelId }}"
           ports:
             - containerPort: 80
           resources:
             requests:
-              cpu: "100m"
-              memory: "64Mi"
-            limits:
               cpu: "250m"
-              memory: "128Mi"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 80
+            failureThreshold: 30
+            periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /
+              path: /health
               port: 80
-            initialDelaySeconds: 3
-            periodSeconds: 5
+            periodSeconds: 10
           readinessProbe:
             httpGet:
-              path: /
+              path: /health
               port: 80
-            initialDelaySeconds: 3
             periodSeconds: 5

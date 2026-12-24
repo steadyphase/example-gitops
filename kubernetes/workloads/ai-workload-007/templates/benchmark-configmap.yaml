@@ -8,6 +8,7 @@ metadata:
 data:
   benchmark.js: |
     import http from 'k6/http';
+    import exec from 'k6/execution';
     import { Trend, Rate, Counter } from 'k6/metrics';
 
     const c1Latency = new Trend('c1_latency_ms', true);
@@ -52,6 +53,9 @@ data:
     const params = { headers: { 'Content-Type': 'application/json' }, timeout: '120s' };
 
     export function runC1() {
+        if (exec.scenario.iterationInTest === 0) {
+            console.log(`C1_START_MS=${Date.now()}`);
+        }
         const res = http.post(url, payload, params);
         const ok = res.status === 200;
         c1Success.add(ok);
@@ -62,9 +66,15 @@ data:
                 c1Tokens.add(body.usage.completion_tokens);
             }
         }
+        if (exec.scenario.iterationInTest === {{ .Values.benchmark.iterationsPerVu }} - 1) {
+            console.log(`C1_END_MS=${Date.now()}`);
+        }
     }
 
     export function runC4() {
+        if (exec.scenario.iterationInTest === 0) {
+            console.log(`C4_START_MS=${Date.now()}`);
+        }
         const res = http.post(url, payload, params);
         const ok = res.status === 200;
         c4Success.add(ok);
@@ -75,5 +85,6 @@ data:
                 c4Tokens.add(body.usage.completion_tokens);
             }
         }
+        console.log(`C4_REQ_DONE_MS=${Date.now()}`);
     }
   {{- end }}

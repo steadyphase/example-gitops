@@ -10,6 +10,18 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      initContainers:
+        - name: wait-for-llm
+          image: "{{ .Values.inference.initImage.repository }}:{{ .Values.inference.initImage.tag }}"
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for {{ .Values.fullnameOverride }}-svc:{{ .Values.inference.port }}/health..."
+              until curl -sf http://{{ .Values.fullnameOverride }}-svc:{{ .Values.inference.port }}/health; do
+                sleep 3
+              done
+              echo "Inference server is healthy."
       containers:
         - name: k6
           image: {{ .Values.benchmark.image | quote }}
